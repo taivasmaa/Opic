@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f0a500">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OPIc AL">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>OPIc AL Coach</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0d1117;color:#e6edf3;font-family:'Noto Sans KR',system-ui,sans-serif;overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column;overflow:hidden}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:#21262d;border-radius:2px}
+.hdr{background:#161b22;border-bottom:1px solid #21262d;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.hdr-title{font-size:16px;font-weight:900;color:#f0a500}
+.hdr-sub{font-size:10px;color:#8b949e}
+.badge{border-radius:8px;padding:3px 9px;font-size:11px}
+.tabs{display:flex;border-bottom:1px solid #21262d;background:#161b22;overflow-x:auto;flex-shrink:0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:10px 16px;font-size:12px;font-weight:400;color:#8b949e;background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;font-family:inherit}
+.tab.active{font-weight:700;color:#f0a500;border-bottom-color:#f0a500}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 80px}
+.card{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:14px;margin-bottom:10px}
+.btn{border:none;cursor:pointer;font-family:inherit;border-radius:8px;font-weight:600}
+.chip{display:inline-block;background:#f0a50022;border:1px solid #f0a50044;border-radius:4px;padding:3px 8px;margin:3px;font-size:11px;font-family:monospace;color:#f0a500}
+.script-body{white-space:pre-line;line-height:1.9;font-size:13px;color:#e6edf3}
+.blurred{filter:blur(5px);cursor:pointer;transition:filter .3s;user-select:none}
+.cat-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.cat-scroll::-webkit-scrollbar{display:none}
+.fade{animation:fd .2s ease}
+@keyframes fd{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.progress-bar{height:6px;background:#21262d;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;transition:width .5s ease}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div>
+      <div class="hdr-title">OPIc AL Coach</div>
+      <div class="hdr-sub">원본 스크립트 전체 수록 · IM3 → AL</div>
+    </div>
+    <div style="display:flex;gap:5px">
+      <div id="badge-done" class="badge" style="background:#f0a50022;color:#f0a500;border:1px solid #f0a50044">✅ 0개</div>
+      <div id="badge-pct"  class="badge" style="background:#3fb95022;color:#3fb950;border:1px solid #3fb95044">0%</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('scripts')">📜 스크립트</button>
+    <button class="tab" onclick="switchTab('list')">📂 전체목록</button>
+    <button class="tab" onclick="switchTab('progress')">📈 진도</button>
+  </div>
+
+  <div class="scroll" id="main-content"></div>
+</div>
+
+<script>
+const SCRIPTS = {
+  movie1: {
+    title: "Movie 1 - 좋아하는 영화관",
+    question: "Tell me about your favorite movie theater. Where is it located and why do you like to go there?",
+    script: `My favorite theater is Lotte cinema near my house. It takes 5 minutes by car.
+You know it is inside the department store. So there are lots of things to do with little children. There are toy stores, playgrounds and restaurants and so on.
+
+I also love the fact that they have the most up-to-date technology. I can enjoy movies to the fullest with great visual and sound quality. The auditorium is spacious and the seats are bigger. So I feel very comfortable.
+
+Even my young son doesn't mind sitting through movies that are over two hours long.
+
+Eva. If you have children, I really recommend you go there first. Certainly, you can enjoy and feel comfortable with your family.`,
+    keywords: ["take 5 minutes by car","inside the department store","lots of things to do","up-to-date technology","enjoy to the fullest","auditorium is spacious","seats are bigger","feel comfortable"]
+  },
+  movie2: {
+    title: "Movie 2 - 영화 보는 패턴",
+    question: "Tell me about your pattern of watching movies. When, with whom, what before/after?",
+    script: `So do you wonder about my pattern of watching movies? Let me think about it.
+
+Because I'm too busy to enjoy watching a movie during the weekdays, I can spare my time only on weekends.
+
+My wife and I have a similar movie taste. However, my children are totally different from us. Of course, I can understand those kinds of big differences.
+
+Anyway, my favorite theater is in the Lotte department store. So there are lots of things to enjoy before and after watching movies.
+
+We usually go to the theater directly, because we don't have time to enjoy a special event before leaving our home. You know that we are usually very busy taking care of children before leaving home.
+
+However, after the movie we usually go to our favorite place. Where? Starbucks. We love tea & coffee. And my son & daughter love apple juice.
+
+Eva. Do you like to watch movies also? If you like children & movies, why don't we go to the theater this Sunday?`,
+    keywords: ["too busy to","spare my time only on weekends","similar movie taste","totally different","go to the theater directly","after the movie we usually go to"]
+  },
+  movie3: {
+    title: "Movie 3 - 좋아하는 배우 (이병헌)",
+    question: "Tell me about your favorite actor. Why do you like him? When did you first watch his movie?",
+    script: `Well, My favorite actor is 이병헌. Have you ever heard about his name? I bet you have heard about his name before. You know, he is a world star. He became widely known around the world through Squid Game.
+
+Anyway, I am his most enthusiastic fan. You know he has attractive eyes. Also he is in good shape for his age.
+
+I first watched his movie a long long time ago. The name of the movie is "번지점프를 하다". The genre of that movie is the classic emotional romance. He was a leading character in that movie.
+
+Even though he became a world star, I know that he is making an effort to be a real actor more and more. I love that kind of attitude.
+
+Eva, why don't we watch his real movie together?`,
+    keywords: ["world star","attractive eyes","in good shape for his age","long long time ago","classic emotional romance","leading character","making an effort to be a real actor","love that kind of attitude"]
+  },
+  movie4: {
+    title: "Movie 4 - 기억에 남는 영화 (타이타닉)",
+    question: "Tell me about the most memorable movie you've ever watched. Story, actors, when, with whom, feelings?",
+    script: `Well, let me think about it. All right, my most memorable movie is 'Titanic' that I have ever watched. I actually watched it in Australia before it was released in Korea in 1997.
+
+As you know, Kate & Leonardo are leading roles in the movie. It was not easy for me to understand that movie without subtitles at that time. But, I could feel the greatness of love.
+
+You know, its soundtrack is still popular. Whenever I go to karaoke, I used to sing that song "My Heart Will Go On".
+
+Eva, do you know how I got my English name, Jack? Leonardo DiCaprio's character in the movie was named Jack, and I got my nickname after watching the movie while I was in Australia.
+
+If you haven't watched it yet, I highly recommend this movie to you.`,
+    keywords: ["most memorable movie","watched it in Australia","without subtitles","feel the greatness of love","soundtrack is still popular","I highly recommend this movie"]
+  },
+  movie5: {
+    title: "Movie 5 - 좋아하는 배우 가십",
+    question: "Have you ever heard any gossip about your favorite celebrities? Tell me in detail.",
+    script: `Well, Let me see. My favorite actor is 이병헌. I nearly haven't heard about his rumors these days. As you know, he is very polite and kind. However, when he was young, there were all kinds of rumors. The rumors were centered around drinking and women.
+
+I think these kinds of rumors are quite normal these days. You know, it had a significant impact in the past.
+
+As far as I know, he took a break around two years because of problems related to drinking and women. However, now he is a world star. I think he overcame his crisis well at that time.
+
+I learned from him that everyone makes mistakes, but they can always stand back up.`,
+    keywords: ["nearly haven't heard","rumors were centered around","significant impact in the past","took a break","overcame his crisis","everyone makes mistakes, but they can always stand back up"]
+  },
+  movie6: {
+    title: "Movie 6 - 영화 장르 변화",
+    question: "Tell me about your favorite movie genre. Have there been any changes in preference over the years?",
+    script: `I don't think I've changed much. I've always liked science fiction, both when I was young and now. But since I have kids now, I naturally end up watching a lot of kids' movies. It makes me happy to see kids having a good time.
+
+When I was young, I used to love watching science fiction movies. I really liked the sensation of having goosebumps and waiting for the next unexpected science-based scene.
+
+But, I'm so busy that I hardly have time to watch movies. I find comfort in watching science documentaries at home with my kids through YouTube.
+
+Anyway, these days, I'd rather enjoy YouTube than watch movies.
+
+Eva, What is your favorite movie genre?`,
+    keywords: ["I've always liked","naturally end up watching","sensation of having goosebumps","hardly have time","find comfort in","I'd rather enjoy YouTube"]
+  },
+  movie7: {
+    title: "Movie 7 - 과거 vs 현재 영화 비교",
+    question: "Compare the movies today to those you saw while growing up. Similarities and differences?",
+    script: `Well, I like science fiction movies a lot. I was surprised after watching "Terminator 2" when I was in middle school.
+
+I think science fiction movies can be divided into two eras, before and after Terminator 2. In fact, before Terminator 2, it was not easy to turn imagination into reality. After Terminator 2, almost everything that we can imagine became feasible, because of computing technology.
+
+However, a good story doesn't depend on technology, so movies with good stories haven't really changed.`,
+    keywords: ["divided into two eras","turn imagination into reality","became feasible","because of computing technology","a good story doesn't depend on technology"]
+  },
+  concert1: {
+    title: "공연보기 1 - 콘서트 관심 계기",
+    question: "When did you become interested in going to concerts? Tell me in as much detail as possible.",
+    script: `Well.. Let me think about it. Hold on… okay.. I will tell you about my experience.
+
+When I was young in middle school, I went to see a movie "알라딘". You know the movie is like a musical. It was amazing for me. And then I started to be interested in going to the concerts.
+
+However, I didn't want to waste my ticket because I heard it was a pricey one. It was a PSY concert. I went there with my friend without thinking too much of it. But the concert was way better than I expected. I jumped with my friend and had a blast. It was a fantastic experience for me. And I could get rid of my stress.
+
+From then on, I try to go to concerts and enjoy the live music whenever I have a chance.
+
+Hey Eva, do you like to go to concerts too? I have two free tickets from my boss. If you are interested, hit me up.`,
+    keywords: ["Hold on… okay","like a musical","didn't want to waste my ticket","pricey one","without thinking too much of it","way better than I expected","had a blast","get rid of my stress","From then on"]
+  },
+  concert2: {
+    title: "공연보기 2 - 콘서트 기억에 남는 경험 (지갑 분실)",
+    question: "Do you have any memorable experiences at the concert hall? How did you solve the problem?",
+    script: `Well, let me check it. I got it.
+
+Actually, I usually go to concerts with my wife after leaving the kids with my mom. I went to 임재범's most recent concert with my wife. I think this is the most memorable concert for me.
+
+We took the bus to the concert hall because I expected traffic. I fully enjoyed the concert with my wife, and got on the bus. I was trying to pay for my fare, but… Oh my goodness. I couldn't find my wallet. I was embarrassed, and quickly asked my wife. Thankfully my wallet was in my wife's bag, but it was a horrible moment for me.
+
+However, it gave me a big lesson. From then on, I try to bring my backpack when I go to concerts.
+
+Eva, you'd better take care of your belongings yourself.`,
+    keywords: ["after leaving the kids with my mom","I expected traffic","fully enjoyed the concert","Oh my goodness","I was embarrassed","it gave me a big lesson","From then on"]
+  },
+  music1: {
+    title: "음악 1 - 장르/가수 비교 (과거 힙합 → 현재 발라드)",
+    question: "Pick two singers or genres. Tell about differences/similarities. Favorite singer when young vs now?",
+    script: `Okay, let me tell you about the kind of music I enjoy.
+
+When I was younger, I was really into hip-hop music, especially Psy's songs. You know Psy, right? He is one of the most famous singers in Korea. His music was really energetic, so whenever I listened to it, I became excited and full of energy. I even danced and jumped around while listening to his songs.
+
+But as I got older, my taste in music gradually changed. Nowadays, I prefer calm ballad songs rather than energetic hip-hop music. My favorite singers these days are Sung Si-kyung and Roy Kim. Their voices are soft, emotional, and very attractive. Whenever I listen to their songs, I feel calm and relaxed, especially after a long day at work.
+
+Eva, I am just curious about your favorite musician.`,
+    keywords: ["really into hip-hop music","full of energy","as I got older","taste in music gradually changed","prefer calm ballad songs","soft, emotional, and very attractive","feel calm and relaxed"]
+  },
+  music2: {
+    title: "음악 2 - 음악 듣는 기기 변화 (CD → 스마트폰)",
+    question: "Tell me about devices you use to listen to music. How are they different from the past?",
+    script: `These days I normally use my smartphone for listening to music. Of course, a few decades ago, I used to use older forms of listening devices such as a CD or cassette tape player.
+
+Sometimes, I miss the feelings from back then, but using a CD or cassette tape player is so inconvenient and a hassle to use. For example, it is limited in storage capacity. Also the sound quality is not as good, and it is heavy to carry.
+
+On the contrary, my latest smartphone offers mass storage which can save hundreds and thousands of songs if I want. Even better, if you use cloud storage, your storage space is basically unlimited.
+
+In the near future, wearable devices will develop more and more. And then, I expect to listen to music by using a watch, glasses and so on.
+
+Eva, What kinds of music devices do you expect?`,
+    keywords: ["older forms of listening devices","miss the feelings from back then","hassle to use","limited in storage capacity","on the contrary","mass storage","cloud storage, basically unlimited","wearable devices"]
+  },
+  music3: {
+    title: "음악 3 - 음악 듣는 장소/시간/기기",
+    question: "Do you have special places or times for listening to music? What equipment do you use?",
+    script: `Okay, let me tell you about how I enjoy music these days.
+
+Actually, I'm very busy with work these days, so I usually listen to music when I'm on the move. For example, on my way to work early in the morning, I normally listen to ballads or calm music. To be honest, I'm usually still half asleep in the morning, so music helps me wake up and start my day. Also, listening to music cheers me up and gives me energy before work.
+
+I usually use Bluetooth earphones to avoid disturbing others when I listen to music. On weekends, I often use a Bluetooth speaker to listen to music. It helps me cheer up when I clean up at home.
+
+You know there are many online music providers. In my case, I'm using YouTube Music. As far as I know, I can find any music that I want on YouTube. And then it discovers your taste in music and recommends tracks you might like. It's a really convenient way of listening to music.
+
+So these days, I usually enjoy music in two ways: listening to music while commuting and occasionally going to concerts.`,
+    keywords: ["on the move","on my way to work","still half asleep in the morning","cheers me up","Bluetooth earphones to avoid disturbing others","recommends tracks you might like"]
+  },
+  music4: {
+    title: "음악 4 - 라이브 음악 경험 (콘서트 첫 경험)",
+    question: "Tell me about live music you've seen. When, where, who with, most memorable thing?",
+    script: `That's a very interesting question.
+
+When I was younger, I watched the movie Aladdin. You know, it was kind of like a musical movie, so there were many amazing songs in it. After watching the movie, I became interested in concerts and live performances.
+
+Later, when I was in middle school, one of my friends suggested going to a concert together. So we decided to go. Honestly, I didn't expect much at first. However, the performance was way better than I expected. My friend and I jumped, sang along, and had a blast together. The atmosphere was really energetic, and it helped me relieve a lot of stress.
+
+Since then, I've really enjoyed going to concerts and listening to live music. It was one of the most exciting and unforgettable experiences I've ever had.`,
+    keywords: ["kind of like a musical movie","became interested in concerts","suggested going to a concert","didn't expect much at first","way better than I expected","had a blast","relieve a lot of stress","unforgettable experiences"]
+  },
+  music5: {
+    title: "음악 5 - 음악 듣는 디바이스 (스마트폰/스트리밍)",
+    question: "Tell me about the devices you use when listening to music.",
+    script: `Okay, let me tell you how I usually listen to music these days.
+
+Normally, I listen to music using my smartphone because it is very convenient and easy to carry around. Smartphones these days have huge storage capacity, so I can save thousands of songs on my phone. Also, if you use cloud services or music streaming apps, there is practically no limit to the amount of music you can listen to.
+
+There are many music platforms available these days, such as YouTube and Melon. So it is really easy to find any song I want to listen to. For example, if I type in the song title, singer, or composer, I can find the song immediately. Also, apps like YouTube automatically recommend songs that I might like based on my music preferences.
+
+I think this system is very convenient and useful for people these days.`,
+    keywords: ["very convenient and easy to carry","huge storage capacity","cloud services or music streaming apps","practically no limit","YouTube and Melon","type in the song title","automatically recommend songs","based on my music preferences"]
+  },
+  travel1: {
+    title: "여행 1 - 기억에 남는 국내 여행 (제주도)",
+    question: "Tell me about your memorable domestic trip. When, who with, why was it memorable?",
+    script: `Okay. I'll tell you about it. My memorable trip in my country is Jeju Island. Have you ever heard about it? It is the most beautiful island in Korea. It is like Hawaii in the US. The island was originally formed from a volcanic eruption. It's been the most popular getaway for people in my country for a long time because of its unique and exotic atmosphere.
+
+I remember my trip to Jeju Island as peaceful and relaxing. The purpose of the trip was to celebrate my son's 1st birthday 4 years ago. Even though I hardly try outdoor activities, I was satisfied with walking just across the beach in front of the hotel. I tried to make a sandcastle for my kid, feeling the warmth of the beach. The emerald-colored sea was truly breathtaking.
+
+I felt very happy and comfortable with my family at that moment. I also loved the fact that we were able to eat fresh food with every meal. You could never taste it in Seoul.
+
+Overall, the trip remains a delightful memory for all of us.
+
+Eva, I highly recommend this place to you.`,
+    keywords: ["formed from a volcanic eruption","most popular getaway","unique and exotic atmosphere","peaceful and relaxing","celebrate my son's 1st birthday","emerald-colored sea was truly breathtaking","the trip remains a delightful memory"]
+  },
+  travel2: {
+    title: "여행 2 - 해외 여행 관심사 (관광 vs 음식)",
+    question: "What are people most interested in when traveling abroad? Why?",
+    script: `Wow, it is not an easy question. Let me think about it. Actually, you know we really want to go somewhere when we usually feel tired of our normal life.
+
+I think everyone has their own interests and priorities when they travel overseas. Some may be more interested in visiting famous attraction spots, while others may be interested in tasting local cuisine. It's hard to say what's right or wrong.
+
+For example, one of my friends, Jack, loves to experience the attractive spots where he travels. He said he could really feel the rich and vibrant culture when he just walked around the spots. He usually buys souvenirs as pins there. The souvenirs can bring good memories back to you in Korea.
+
+On the other hand, my other friend Jenny likes to taste local foods especially at a traditional market. Certainly, I think the local food can tell you so much about the people too.
+
+Eva, what's your primary interest when traveling?`,
+    keywords: ["everyone has their own interests and priorities","Some may be... while others","visiting famous attraction spots","tasting local cuisine","feel the rich and vibrant culture","souvenirs can bring good memories","local food can tell you so much about the people"]
+  },
+  vacation1: {
+    title: "휴가 1 - 휴가의 목적과 보내는 방법",
+    question: "Why do people need a vacation? How do you prefer to spend yours?",
+    script: `Well, I think it is a good question. Personally, I think the break is definitely important for people to maintain their own life well.
+
+Actually everyone has different ways of spending their vacation. Some people like to go on a trip somewhere and refresh themselves by seeing nature or visiting other cities, while some people like to recharge their batteries by resting at home.
+
+In my case, I like both ways. However, I prefer a staycation. Of course, going on a trip can give me a big chance for experience. However, I prefer to stay at home reading books these days. Actually, I can get indirect rich experiences through books. And then, I also like to listen to music and watch movies when I take a break at home. I felt refreshed and I could think clearly because I wasn't stressed out.
+
+That's it.`,
+    keywords: ["definitely important","recharge their batteries","Some... while others","prefer a staycation","get indirect rich experiences through books","felt refreshed","wasn't stressed out"]
+  },
+  vacation2: {
+    title: "휴가 2 - 여행 계획 방법 (AI 시대)",
+    question: "How do you plan for vacations? Where do you get information? Tell me all the steps.",
+    script: `You know the AI era has already come to us. Of course a few years ago, I usually referred to books or blogs. However, we don't need to use those methods in the AI era anymore.
+
+When I plan my vacations, especially my trip, I check my status first, such as my motivation for the trip, number of people, preferences for foods and so on. And then I just give it to ChatGPT or GEMINI. That's it — that's all I have to do. Sometimes, the results may not be satisfying. If so, I try to ask them questions, suggestions, and conditions for the trip again. Finally I can find affordable places to travel to.
+
+Eva, Just do it.`,
+    keywords: ["AI era has already come","used to refer to books or blogs","check my status first","motivation for the trip","just give it to ChatGPT","results may not be satisfying","affordable places to travel to"]
+  },
+  vacation3: {
+    title: "휴가 3 - 여행이 더 쉬워졌나? (AI 반론)",
+    question: "Traveling has become more difficult in the past 5 years. What changes have you observed?",
+    script: `I don't agree with your opinion, Eva. Truly, it is very easy to go somewhere, and find information for the trip by using AI technology.
+
+Before the AI era, I used to go to bookstores to buy travel guidebooks or visit many blogs related to the trip. As a result, I should spend much time preparing for my vacation.
+
+On the other hand, after the AI era, there were big changes in planning vacations. We almost never visit any offline stores or websites to get information anymore. You know it is enough to ask AI just one time by using your smartphone wherever you are.
+
+Moreover, I don't need to worry about the ability of my language. AI has become my personal interpreter in any country where I am.
+
+Eva. Information is enough. It is time to decide whether or not to go.`,
+    keywords: ["I don't agree with your opinion","Before the AI era","used to go to bookstores","On the other hand, after the AI era","enough to ask AI just one time","AI has become my personal interpreter"]
+  },
+  vacation4: {
+    title: "휴가 4 - 집에서 보내는 휴가 (Staycation)",
+    question: "You like to spend time at home during vacation. How do you spend it? Give details.",
+    script: `I don't want to meet anyone for this vacation. You know I'm so busy with working until almost 9PM these days. I need some time for myself.
+
+Last summer vacation, I spent most of my time at home. To be honest, I didn't really meet anyone or invite any friends over, even though I'm very close to them. Instead, I chose to stay home alone, listen to music, read books, and spend time with my kids.
+
+Most of the time, I just stayed at home with my family. I did many household chores for my family. For example, I prepared breakfast, did the laundry, washed the dishes, and vacuumed the floor. Sometimes, I suddenly decided to clean the bathroom as well.
+
+Actually, I worked really hard for my family, not for my company, so it became a very meaningful and delightful memory for me. I was truly happy at that time.
+
+Even though doing housework was physically tiring, it felt very different from working at my company. I felt much more relaxed and emotionally comfortable.
+
+That's why I think spending time at home with family can sometimes be the best kind of vacation.`,
+    keywords: ["need some time for myself","chose to stay home alone","did many household chores","prepared breakfast, did the laundry","worked really hard for my family","meaningful and delightful memory","physically tiring","emotionally comfortable"]
+  },
+  chores1: {
+    title: "집안일 1 - 현재 집안일",
+    question: "Tell me about your responsibilities in your house. What housework do you usually do?",
+    script: `Sure… I'm so busy working until almost 9pm on weekdays. So, I just usually do the laundry after working. It is very simple. Of course, you know I just put it in the laundry machine.
+
+On the other hand, my chores are concentrated on the weekends. After I get up in the morning, I prepare a simple breakfast with some bread and milk for my precious family. After that, I start to vacuum and mop it up. Finally I go to the bathroom to clean up there.
+
+That is all that I usually do at home on the weekends.`,
+    keywords: ["too busy working","do the laundry after working","chores are concentrated on the weekends","prepare a simple breakfast","precious family","vacuum and mop it up"]
+  },
+  chores2: {
+    title: "집안일 2 - 과거 vs 현재 집안일",
+    question: "Tell me about housework from the past. What did parents expect? How has it changed?",
+    script: `Sure, why not? My parents didn't expect me to do much when I was younger. But now my wife gives me a mission to do more house chores.
+
+When I was young, I didn't have to do anything special at home. The only thing I had to do was just rearrange my toys after playing with them. Oh, and also I had to put my dishes into the sink after finishing my meal. I think my parents put more emphasis on studying than learning housework.
+
+But, not anymore~~ haha
+
+Now, I'm somebody's husband as well as daddy. So, I have many chores that I have to do. However, I don't spend much time at home during the week because of work. I know it probably just sounds like an excuse. But anyway, as I mentioned in my previous answer, I prepare breakfast for my family on weekends and I clean up.
+
+This is how my household responsibilities have changed over the years. Eva.`,
+    keywords: ["my wife gives me a mission","rearrange my toys","put my dishes into the sink","more emphasis on studying","somebody's husband as well as daddy","just sounds like an excuse","responsibilities have changed over the years"]
+  },
+  chores3: {
+    title: "집안일 3 - 어린 시절 집안일 안 해서 혼난 경험",
+    question: "Did you ever get in trouble for not fulfilling household responsibilities as a child?",
+    script: `Of course, I had that kind of experience before. I remember everything as if it were yesterday.
+
+We had dinner together at least once a week. But that day, I was out with a friend and got home too late. Eventually, I took a few bites, and left for my room without cleaning my plate. That was one of my house chores.
+
+Anyway, I started to read a cartoon book in my room. When my mom all of a sudden came and found me, she appeared to be very upset. I got scolded badly and cried my eyes out at the time. As a punishment I didn't get any dessert after dinner. I still remember it clearly because I missed out on my favorite cake that night.
+
+Eva, how were you as a child?`,
+    keywords: ["as if it were yesterday","got home too late","left for my room without cleaning my plate","appeared to be very upset","got scolded badly","cried my eyes out","As a punishment","missed out on my favorite cake"]
+  },
+  housing1: {
+    title: "주거 1 - 좋아하는 가구 (킹사이즈 침대)",
+    question: "Tell me about your favorite piece of furniture. Why do you like it the most?",
+    script: `I live in a high-rise apartment building in 동탄. I have 4 rooms, a kitchen, living room and two bathrooms in my house. My favorite room is my bedroom.
+
+My favorite furniture in the house is definitely the king-size bed. Recently, I got a brand new model. My wife and I decided to spend our fortune on our bed, because it's the furniture we use the most everyday. I guess many other people would say the same about their bed. Don't they?
+
+Ever since I changed my bed, my room has felt much cozier and more relaxing. For example, my body sinks into the bed the minute I lie down. I literally fall asleep instantly at night. Seriously, I'm sure my kids seem to know that my bed is much better than theirs.
+
+Eva, what kinds of furniture do you like the best?`,
+    keywords: ["high-rise apartment","spend our fortune on our bed","the furniture we use the most","sinks into the bed the minute I lie down","fall asleep instantly","cozier and more relaxing"]
+  },
+  housing2: {
+    title: "주거 2 - 새 가구 vs 과거 가구 비교",
+    question: "Tell me about the newest piece of furniture in your room. How is it different from the past?",
+    script: `O.K. As I told you earlier, my brand-new king-size bed has been a positive change in my room. I not only like how comfortable it feels, but I also love its modern design.
+
+I chose a blue leather bed frame this time because I really loved the color. Actually, I used to have an old-fashioned bed, and its size was much smaller.
+
+I'm sure that a bed really influences the overall atmosphere of a room because it is usually the largest piece of furniture in the space.
+
+Eva, anyway, that's all about the change in my room!`,
+    keywords: ["brand-new","positive change","not only... but also","blue leather bed frame","old-fashioned","influences the overall atmosphere","largest piece of furniture"]
+  },
+  housing3: {
+    title: "주거 3 - 과거 집(청주 단독주택) vs 현재 아파트",
+    question: "Tell me about your family's previous and current house. How are they different?",
+    script: `I think that there are big differences between past and present housing styles.
+
+When I was younger, I lived in a freestanding house on the outskirts of 'Cheongju' city, a small town. At that time, my family used to hold parties at home and we used to invite many relatives, friends, and neighbors. We enjoyed the party as long as we wanted and had fun. We didn't have to worry about neighbors complaining about noise. However, I remember it was really hard to clean up after the party.
+
+But nowadays, housing styles have changed a lot. Currently, I am living in a high-rise apartment in a big city. I hardly hold parties at home, because there is not a private yard and also I have to worry about neighbor's noise issues. Instead, I dine out at fancy restaurants from time to time. I can have intimate time with my friends and just enjoy delicious food together.
+
+Anyway, we'd better have small parties rather than big parties due to the environmental influences.
+
+Eva, what do you think?`,
+    keywords: ["freestanding house on the outskirts","used to hold parties at home","invite many relatives","housing styles have changed a lot","worry about neighbor's noise issues","intimate time","dine out at fancy restaurants"]
+  },
+  housing4: {
+    title: "주거 4 - 스마트홈 변화 (IOT/아파트 편의시설)",
+    question: "How has the style of homes changed in the past 5-10 years? What developments have you noticed?",
+    script: `Okay. I'm gonna tell you about my house. I'm living in an apartment which is newly built in the heart of Dongtan. You know it is very convenient to approach cafes, restaurants, hospitals, and department stores within walking distance of our place.
+
+You know there were lots of changes over the past 5 years inside of residence.
+
+First of all, new convenient facilities were produced at the apartment, such as a cafeteria as well as a kids cafe. You can not only have a meal, but also drink tea and coffee at the cafeteria. Among many convenient facilities, my all-time favorite is the cafeteria because I can take a rest alone without any interruption.
+
+Second, you know living spaces are becoming smarter. I think you know about IOT, "Internet of Things". That means everything is literally connected to each other. You can control almost all the facilities of your house by using your smartphone. You don't have to worry about the gas valve anymore. Actually, you know I am kind of forgetful, and sometimes go back and forth to check the gas valve. It is very useful for me. You can check the status of your home wherever you are in real time.
+
+We never could have imagined this in the past. Yeah, so today's homes are really convenient!!`,
+    keywords: ["within walking distance","new convenient facilities","not only... but also","all-time favorite","IOT, Internet of Things","literally connected to each other","check the status of your home wherever you are","We never could have imagined this in the past"]
+  },
+  housing5: {
+    title: "주거 5 - 부동산 이슈 (서울 집값 문제)",
+    question: "What housing issues are there in your country? Major problems when renting?",
+    script: `I think almost all kinds of society's problems that people face comes from concentrating on specific big cities, especially Seoul, in terms of people, money, industry, education or something like that.
+
+Although there are many apartments and houses, people complain that they don't have a place to live because of the soaring prices. The main reason for the high prices is connected to high demand. If we try to solve the problem, we have to find the balancing points.
+
+First of all, top universities in Seoul should move to local cities. As far as I know, the top 10 universities are in Seoul. Second, the capital needs to be relocated to a local city. If so then, people who live in Seoul will move to other cities. That kind of problem related to housing would slowly vanish.
+
+Let's do it!!`,
+    keywords: ["concentrating on specific big cities","soaring prices","connected to high demand","find the balancing points","top universities should move to local cities","capital needs to be relocated","would slowly vanish"]
+  },
+  academy1: {
+    title: "영어학원 1 - 학원 묘사 (동탄 교육센터)",
+    question: "Tell me about your English Academy. Location, conditions, why are you taking a course there?",
+    script: `You know English is essential to work with foreigners in the global society. So my company opened the course to improve speaking skills in English. Fortunately, after I passed the simple test, I got the course.
+
+Okay, I take an English speaking course at Dongtan educational center. It is located in the heart of Dongtan, and it only takes 20 minutes by bus. It has recently moved to a newly built building, so the facilities are clean and new. Also, each classroom is well equipped with the latest technology to maximize students' learning. There are several study rooms that are spacious enough for everyone.
+
+I used to feel very nervous about using English, but my instructor helped me become much more confident. She is friendly and professional.
+
+Eva, cheer me up! Root for me!!`,
+    keywords: ["essential to work with foreigners","improve speaking skills","located in the heart of","newly built building","well equipped with the latest technology","maximize students' learning","spacious enough for everyone","much more confident"]
+  },
+  academy2: {
+    title: "영어학원 2 - 커리큘럼/수업 방식",
+    question: "Tell me about the curriculum of your English class. How is your class structured?",
+    script: `Okay, I'll tell you about the class I've been taking lately.
+
+My class is 8 hours long with a 20-minute break every 2 hours. I received a handout that included an overview of the class, useful expressions, and helpful tips. It's helpful because it gives me ideas when I make sentences and speak in English.
+
+The teacher starts each class with a brief overview of the day. Then, she shares several useful expressions with me. I practice speaking by creating storylines. Finally, after recording my speaking practice, I get constructive feedback from the teacher.
+
+I think this method is very effective for me even though it seems simple. No matter what, speaking skills improve only through practice.
+
+Root for me!`,
+    keywords: ["8 hours long with a 20-minute break","handout included an overview","brief overview of the day","useful expressions","practice speaking by creating storylines","constructive feedback","speaking skills improve only through practice"]
+  },
+  tech1: {
+    title: "기술 1 - 스마트폰 장단점",
+    question: "Tell me about the technology you use most in daily life. Merits and demerits?",
+    script: `I definitely use my smartphone the most in my daily life. Honestly, our lives wouldn't be as convenient without smartphones these days.
+
+In many ways, our daily routines start with our smartphones. Actually, almost everything can be done easily with just a few finger taps. For example, smartphones allow us to send messages and make voice or video calls for free as long as we are connected to the internet. Because of that, distance is no longer a major problem when it comes to maintaining relationships with family and friends.
+
+Ironically, however, smartphones have also become one of the biggest causes of reduced social interaction compared to the past. These days, conversations that are better face-to-face are often replaced by text messages or online chats.
+
+In my opinion, excessive smartphone use has reduced valuable face-to-face communication, even when people are physically together. So while smartphones are extremely convenient, I think we also need to use them wisely.`,
+    keywords: ["our lives wouldn't be as convenient without","a few finger taps","distance is no longer a major problem","Ironically","biggest causes of reduced social interaction","conversations that are better face-to-face","excessive smartphone use","use them wisely"]
+  },
+  tech2: {
+    title: "기술 2 - 스마트 가전 (세탁기, 로봇청소기)",
+    question: "What new appliances are in your home? How have they changed household responsibilities?",
+    script: `Well, a washing machine and a robot vacuum cleaner popped into my mind first.
+
+Since I'm usually very busy during the week, I don't have much time for housework. Thankfully, these useful appliances help me manage my household chores much more easily.
+
+Let me start with the washing machine. Washing and drying clothes has become incredibly convenient thanks to this appliance because it takes care of almost everything automatically. All I need to do is fold the laundry afterward. Honestly, I hope folding clothes can also be automated in the near future.
+
+The next appliance I'd like to talk about is a robot vacuum cleaner. I usually turn it on before leaving the house. Sometimes, I'm surprised by how clean my house is when I come back home. However, it still has some limitations. For example, it has difficulty cleaning areas with height differences or narrow corners.
+
+Anyway, thanks to these appliances, I can finish household chores much faster and spend more time doing the things I actually enjoy.`,
+    keywords: ["popped into my mind first","takes care of almost everything automatically","All I need to do is fold the laundry","hope folding can be automated","usually turn it on before leaving","surprised by how clean","has some limitations","height differences or narrow corners"]
+  },
+  tech3: {
+    title: "기술 3 - 기술 변화 (과거 피처폰 → 스마트폰)",
+    question: "How has technology changed from the past to present? What technology have you used before?",
+    script: `Okay, let me tell you about how technology has changed over time.
+
+Technology has developed tremendously compared to the past, especially mobile phone technology. In the past, cell phones were mainly used for texting and calling. For most other tasks, we had to use a computer.
+
+However, ever since smartphones were invented, they have become much more than just mobile phones. In my opinion, smartphones are basically small portable computers that allow us to do almost anything as long as we are connected to the internet. For example, we can do online banking, play games, take pictures, surf the web, send emails and messages, and even watch TV programs or movies.
+
+You know smartphones can do almost everything these days. However, the price is not a joke! Anyway, it truly is remarkable, isn't it?`,
+    keywords: ["developed tremendously","mainly used for texting and calling","ever since smartphones were invented","small portable computers","as long as we are connected","you name it","the price is not a joke","truly remarkable"]
+  },
+  tech4: {
+    title: "기술 4 - AI로 기술 배우기 (장단점)",
+    question: "How did you learn certain skills or technology? Tell me all the steps you went through.",
+    script: `Personally, I'm not very tech-savvy, so it usually takes me some time to learn how to use advanced features on high-tech devices. However, thanks to AI, I feel like I can become much more capable with technology these days.
+
+For example, all I have to do is take a picture of a new device and ask GPT questions about it, and then I can quickly get the answers I need. In the past, I had to watch online tutorials from beginning to end, and sometimes I even had to look for an expert to solve my problems, which was not always easy.
+
+However, I think there is also a downside to relying too much on AI. In the past, even though learning took more time, I was able to gain knowledge and experience through trial and error. But these days, AI gives answers so quickly that I sometimes feel like I'm losing opportunities to think and learn on my own.
+
+So while AI is incredibly convenient, I think we still need to make an effort to learn things ourselves.`,
+    keywords: ["not very tech-savvy","thanks to AI","take a picture of a new device and ask GPT","watch online tutorials from beginning to end","downside to relying too much on AI","trial and error","losing opportunities to think and learn on my own"]
+  },
+  hotel1: {
+    title: "호텔 1 - 처음 투숙한 호텔 (신라호텔 제주)",
+    question: "Tell me about the first hotel you ever stayed in. When, who with, services, details.",
+    script: `I'm gonna tell you about the hotel I stayed at. I went to Jeju Island with my family when I was young. I stayed at 신라 hotel for the first time. You know the island is the most popular island in Korea. It is like Hawaii in the US. Anyway, 신라 was a five-star hotel! I have nothing but good memories about this hotel stay.
+
+The hotel was spacious and clean, and the staff was warm and welcoming. I was blown away by their customer service. As soon as we got to the front door, a bellboy helped with all of our luggage. He brought it up to our room. I could tell why it is one of my favorite hotels.
+
+Moreover, the view of the beach from my room was gorgeous, too. Actually, I could look at the emerald-colored sea from my room. So I could feel the warmth of the beach. Because the hotel has a private beach, it was very easy to use it comfortably. It was worth every penny.
+
+Eva, I strongly recommend this hotel.`,
+    keywords: ["five-star hotel","I have nothing but good memories","warm and welcoming","blown away by their customer service","as soon as we got to the front door","emerald-colored sea","private beach","worth every penny"]
+  },
+  hotel2: {
+    title: "호텔 2 - 호텔 수영장/시설 경험 (PSY 풀파티)",
+    question: "Tell me about the hotel's facilities. Was there a pool? Tell me everything in detail.",
+    script: `All right, I'll tell you about my experience. The hotel I stayed at has a rooftop pool. It was so beautiful that I can't express it in words. You just have to be there to appreciate it. But, I'll tell you in detail.
+
+You'll get a gorgeous beach view on one side, while on the other side, you'll see mountains in the distance. What's even better, they sometimes hold a pool party at night, and I happened to be there on one of the party nights without thinking too much of it. However, I got really lucky. I saw a real singer, PSY. I jumped with my friend and had a blast. I couldn't stop dancing there. The lighting, the music, and the barbeque by the pool were a perfect combination including a good performance.
+
+This is everything I remember about my experience at the pool. It was so amazing that it's been lingering in my mind ever since. I hope to visit there someday.`,
+    keywords: ["rooftop pool","can't express it in words","gorgeous beach view","mountains in the distance","What's even better","I happened to be there","without thinking too much of it","had a blast","lingering in my mind ever since"]
+  },
+  food1: {
+    title: "음식 1 - 식중독 사건 (노로바이러스)",
+    question: "Food can get contaminated. Tell me about an incident from the news. What happened and how was it dealt with?",
+    script: `Okay, I'll tell you about topics related to food contamination. I recently heard about news related to food poisoning at a restaurant. The restaurant specialized in Sashimi. However, because the restaurant wasn't doing well financially, leftover food started piling up. As a result, some customers ended up eating relatively old Sashimi, and it eventually led to food poisoning.
+
+You know we have to be careful about raw fish foods like Sashimi in summer, because it is easy to contaminate.
+
+When I was young, I grew up in an inland area far from the sea. So I had difficulty tasting Sashimi. However, my father brought plenty of them home. I was very happy, and I ate a lot in a very short time. As you can guess, my stomach started hurting, and even after taking some medicine about an hour later, I still didn't feel any better. At last, I rushed to the hospital and was diagnosed with Norovirus.
+
+Actually, the raw fish which my father brought was apparently contaminated because it took him over 6 hours to get home from the beach by car with a broken air conditioner.
+
+Anyway, since then, I've always been careful when eating Sashimi.
+
+That's it.`,
+    keywords: ["food contamination","wasn't doing well financially","leftover food started piling up","ended up eating relatively old Sashimi","grew up in an inland area","stomach started hurting","didn't feel any better","rushed to the hospital","diagnosed with Norovirus","since then, I've always been careful"]
+  },
+  food2: {
+    title: "음식 2 - 건강식 트렌드 (채식주의 증가)",
+    question: "Many restaurants are changing menus for health-conscious customers. What changes do you notice?",
+    script: `Alright, I'm gonna talk about healthy foods. You know restaurant menu trends are changing very rapidly these days according to a variety of needs for the new generations. Especially, more and more people are becoming vegetarians nowadays.
+
+For example, I have one of my most favorite western restaurants near my house which is located in the heart of Dongtan city. The restaurant has been operating almost 15 years since 2010. As far as I know, there were no changes to the menu until last year. In fact, the chef had a strong sense of pride in his dishes.
+
+However, the stubborn chef seemed to feel the necessity of changes to the menu according to the increase in the number of vegetarians. As a result, I had a chance to taste a new steak menu without meat at the restaurant.
+
+Eva, do you want to go to my favorite restaurant with me?`,
+    keywords: ["restaurant menu trends are changing very rapidly","more and more people are becoming vegetarians","strong sense of pride in his dishes","stubborn chef","felt the necessity of changes","steak menu without meat"]
+  },
+  food3: {
+    title: "음식 3 - 좋아하는 식당 (숯불스테이크)",
+    question: "Tell me about your favorite restaurant. Location, why you like it, favorite menu item, taste?",
+    script: `My usual dining place is a western restaurant in the department store near my house. I like this place because it's convenient to park, and they are very considerate of my kids.
+
+First of all, I am very pleased with their customer service. They are friendly and well-trained. Moreover, they really care about taking care of children. So, every time I go there, I can enjoy a top-notch dining experience. It's no wonder why they're fully booked every day.
+
+And to speak about the menu items, their specialty is, of course, the steak that they grill over a charcoal fire. I must have gone there more than I can count just for their delicious steak. Oh, I almost forgot to mention it. There are some menus for kids. One of the most popular items is dinosaur-shaped chicken nuggets. I really want you to try it someday!`,
+    keywords: ["convenient to park","considerate of my kids","top-notch dining experience","no wonder why they're fully booked","grill over a charcoal fire","I almost forgot to mention","dinosaur-shaped chicken nuggets"]
+  },
+  health1: {
+    title: "건강 1 - 세대 간 건강 인식 비교",
+    question: "What is the standard of being healthy for older vs younger generation? Do they think differently?",
+    script: `Well, I think the standard of being healthy is basically different between older and younger age groups.
+
+Let me start with the older generation's perspective first. When older people hear the word 'health', they only think about it in terms of 'body health'. So when they are asked to do something for maintaining or improving their health condition, they only look for the things which are good for their physical health. As a result, I think the dependency on such pills is much higher than younger generations.
+
+In terms of the younger generation including myself, we don't think of health as only pertaining to physical health. When we think someone is healthy, that person doesn't only have a healthy physique, but also a strong mind and spirit. So, people in my age group are willing to spend their time and money on enjoying leisure activities to help refresh themselves from their daily stress.
+
+As a result, they don't rely on medicines as the only way for maintaining good health like the elderly.`,
+    keywords: ["basically different between older and younger","only think in terms of 'body health'","dependency on pills","In terms of the younger generation","not only physical health","strong mind and spirit","willing to spend time and money","don't rely on medicines as the only way"]
+  },
+  health2: {
+    title: "건강 2 - 건강한 사람 (나 자신 소개)",
+    question: "Tell me about the healthiest person around you. What factors make them healthy?",
+    script: `All right, I'm gonna tell you about my health. I'm sure that a real healthy person doesn't only have a healthy physique, but also a strong mind and spirit.
+
+In terms of that, actually I would like to introduce myself to you as the healthiest person around me. I will let you know how to maintain and improve your body and mind well.
+
+First of all, I think that a regular lifestyle is very important. I try to go to bed and wake up at the same time every day. Second, healthy eating habits are essential to maintain our good health. I hardly ever eat junk foods and drink at least 2 liters of water a day. Finally, mental health care is so important. I usually do meditation for 30 minutes a day to take care of my mind by myself.
+
+This is how I keep my body in shape. I believe these are pretty standard methods that anyone can follow.
+
+Eva, just do it.`,
+    keywords: ["not only a healthy physique","strong mind and spirit","introduce myself as the healthiest person","regular lifestyle","go to bed and wake up at the same time","healthy eating habits","hardly ever eat junk foods","meditation for 30 minutes a day","keep my body in shape"]
+  },
+  role1: {
+    title: "롤플 1 - 공원 약속 잡기 (Annie에게 전화)",
+    question: "You want to go to the park with your friend. Make a call and ask several questions.",
+    script: `Hey Annie, it's me, Jack.
+
+So, I'm planning to go to the park tomorrow, and I was wondering if you'd like to join me. Oh, and I remember you mentioned that you wanted to have a picnic at Han River Park sometime, right? So I thought this would be the perfect chance. How does that sound?
+
+Oh, you're coming? Nice! That sounds great.
+
+Hmm, where should we meet? Actually, you know what? Why don't I just pick you up at your place? I can drop you off afterward too, so don't worry about transportation.
+
+By the way, what time should I pick you up? I was thinking maybe around noon. We can grab some lunch first and then hang out at the park for the rest of the day.
+
+Oh, and if there's anything else you'd like to do there, just let me know. I'm free all day, so we can pretty much do whatever you want.
+
+All right then, I'll see you tomorrow at 12. I'll give you a call when I arrive at your place, okay?
+
+Haha, I'm already excited about this picnic. See you tomorrow!`,
+    keywords: ["I was wondering if you'd like to join me","the perfect chance","Why don't I just pick you up","drop you off afterward","don't worry about transportation","what time should I pick you up","grab some lunch first","I'm free all day"]
+  },
+  role2: {
+    title: "롤플 2 - 공원 취소 + 대안 3가지 제시",
+    question: "The park is closed. Call your friend, explain the situation, give several suggestions.",
+    script: `Hey Annie, it's me Jack. I have bad news to tell you. The park that we planned to go to is closed for several days. There was a fire last night.
+
+So here are my suggestions.
+
+First, why don't we go to Everland instead? You know the amusement park is the best for playing with friends. So I don't think this is a bad option.
+
+Or, why don't we watch movies instead? A movie was released recently, I'm sure that it is fun! So this can be a good option also.
+
+If you have other alternatives in mind, just let me know. I will follow your options. Think about it and call me back in 30 minutes. Bye!`,
+    keywords: ["I have bad news to tell you","closed for several days","So here are my suggestions","First, why don't we","Or, why don't we","If you have other alternatives in mind","I will follow your options","call me back in 30 minutes"]
+  },
+  role3: {
+    title: "롤플 3 - 몸이 아파서 약속 취소 (대안 제시)",
+    question: "You are not feeling well on the day planned. Call your friend, explain, give several solutions.",
+    script: `Hey, Annie, It's me Jack. I am so sorry but I don't think I can go to the park today. I don't feel so good. My stomach hurts a lot! In fact, I threw up several times last night, and I don't have any energy to get out of bed. I'm so sorry.
+
+Annie, Can I take a rain check? If you are free next Sunday, why don't we go to the park that day?
+
+Or why don't you go there with your sister? I don't want to ruin your day and I already bought some finger foods and fruits for our picnic. So, you can just drop by my house and take them from me. Of course, you can!! You know it's not like I can eat them anyway. Besides, it's such a lovely day today and you shouldn't waste your time in your room.
+
+Yes, sure. Go ahead. Make a call to your sister and check what her plans are for today. Yeah, just give me a call if you're coming to pick up the food. We can always go on a picnic next time. Okay. Talk to you later.`,
+    keywords: ["Can I take a rain check?","threw up several times","don't have any energy to get out of bed","I don't want to ruin your day","drop by my house","it's not like I can eat them anyway","shouldn't waste your time","We can always go on a picnic next time"]
+  },
+  role4: {
+    title: "롤플 4 - 가구 구매 문의 (ACE Furniture에 전화)",
+    question: "You want to buy new furniture. Make a call to the shop and ask a few questions.",
+    script: `Hello, is this the ACE Furniture Company? I'm calling to ask some questions about one of your products. I saw your advertisement on the TV by chance yesterday and I'm interested in purchasing model A123.
+
+What colors are available? I'm looking for a bed with a blue frame to put in my room. Do you have any of those in stock? Good! Yes… How much is it? 1000 dollars? That sounds like a reasonable price.
+
+One last question! Are you offering a discount? According to the advertisement, you're offering 5% off to customers who pay with a Visa card. Is that correct? That's good news!
+
+That's all I wanted to ask. Thanks for your time. I'll stop by your store tomorrow. See you then!`,
+    keywords: ["I'm calling to ask some questions","by chance","interested in purchasing","What colors are available?","Do you have any in stock?","sounds like a reasonable price","One last question","offering a discount","That's all I wanted to ask"]
+  },
+  role5: {
+    title: "롤플 5 - 잘못 배송된 가구 환불 요청",
+    question: "Wrong furniture was delivered. Call the store, explain the situation, give several options.",
+    script: `Hello, my name is Jack. I'm calling about the bed I purchased the other day.
+
+I ordered a bed with a blue frame from your store and the model number A123. The bed arrived at my house on time, as promised. However, the problem is that you delivered the wrong color. What I received was black. I was really looking forward to receiving it today. It's very disappointing!
+
+So, could you please bring me the bed in the right color this morning? If you can't make it, I'll have to ask for a refund and order from a different store.
+
+Also I would appreciate a discount coupon as compensation. Please call me back at 123-1234.`,
+    keywords: ["I'm calling about the","arrived at my house on time, as promised","you delivered the wrong color","really looking forward to receiving it","could you please","I'll have to ask for a refund","as compensation"]
+  },
+  role6: {
+    title: "롤플 6 - 핸드폰 품절 → 대기자 명단 요청",
+    question: "The phone you want is not available. Call the store and ask several questions.",
+    script: `Hello, is this AA tech electronics? This is Jack and I got a call from your store about 10 minutes ago. When I called the manager of your store, I heard there is none available in blue color.
+
+Do you have any other way that I can get this phone? Are you sure you can't order it from other branches? Okay, so you'll call me when the next batch comes in, right? Three weeks?
+
+Well, I guess I'm out of options. Can I put my name on the waiting list? I'll keep waiting until I get the white one. Please call me back immediately if you get the white-colored phone. Thanks so much in advance.`,
+    keywords: ["Do you have any other way","order it from other branches","next batch comes in","I'm out of options","put my name on the waiting list","Please call me back immediately"]
+  },
+  role7: {
+    title: "롤플 7 - 핸드폰 고장 → 교환 요청",
+    question: "There is a problem with your new phone. Call the store, explain, give several suggestions.",
+    script: `Hello, Good morning. My name is Jack and I bought a smartphone from your store the other day. I'm calling because the screen went black all of a sudden and it hasn't come back for an hour now. I swear I didn't do anything wrong. You know it's only been three days. I'm very disappointed.
+
+No, I don't want to take it for repairs. I'm certain that it must be a defective product. So I'd like to exchange it with another brand new phone. And I want you to check the item properly before you give it to me.
+
+Okay. Thanks for understanding my frustration. Please call me back after checking it.`,
+    keywords: ["screen went black all of a sudden","I swear I didn't do anything wrong","it's only been three days","I don't want to take it for repairs","defective product","I'd like to exchange it","check the item properly","Thanks for understanding my frustration"]
+  },
+  role8: {
+    title: "롤플 8 - MP3 구매 정보 문의 (Annie에게)",
+    question: "You are planning to buy an MP3 player. Call your friend and ask several questions.",
+    script: `Hello Annie, it's me, Jack. I am calling to ask some questions about the MP3 player that I'm going to buy. I am thinking of getting an iPod, and as far as I know, you also bought an iPod a few days ago, right?
+
+How much did you pay for yours? 400 dollars? Wow!! The price is not a joke!! That's 100 dollars more expensive than I expected.
+
+Also, were you able to get any discounts? I got a flyer by chance, and apparently there's a special discount for residents of Dongtan. Is that true? Oh! That's awesome!
+
+And what color did you get? Wow. The color is not easy to get. How did you get it? Okay, I got it. I will put my name on the waiting list first right now.
+
+Thanks for the good tip! Good night!`,
+    keywords: ["as far as I know","The price is not a joke","more expensive than I expected","were you able to get any discounts","got a flyer by chance","special discount for residents of","put my name on the waiting list"]
+  },
+  role9: {
+    title: "롤플 9 - 빌린 MP3 고장 → 해결책 3가지",
+    question: "You borrowed an MP3 player from your friend but it is broken. Call and explain + give solutions.",
+    script: `Hello Annie, This is Jack. I'm so sorry to call you with bad news, but there's something wrong with your MP3 player. It went blank all of a sudden even though it was at nearly full charge. I have no idea what happened. I'm so sorry again.
+
+Look, I will check whether it can be repaired or not at the service center first. If not, I'm willing to buy you a new one. I'm responsible for this, it is the least I can do.
+
+Think about my suggestions and get back to me. Have a great day.`,
+    keywords: ["I'm so sorry to call you with bad news","went blank all of a sudden","nearly full charge","I have no idea what happened","check whether it can be repaired or not","I'm willing to buy you a new one","I'm responsible for this","the least I can do"]
+  },
+  role10: {
+    title: "롤플 10 - 집 파티 계획 (엄마에게 전화)",
+    question: "You are going to have a party at your house. Make a call to your family and ask questions.",
+    script: `Hi mom, It's me. I'm calling to talk about throwing a party. You know one of my best friends, Mike, right? He got the license for the flight, so I was thinking of hosting a celebrating party for him. I wanted to invite Mike and Mike's girlfriend too.
+
+I was thinking that Saturday night around 6 o'clock at our house would be the best time and place for the party. It will probably last for about 4 hours. Is it okay to have a party around then? Oh, that's great.
+
+Oh! Mom! One more thing. Mike loves your homemade mandu. He really wanted to taste it again. So could you prepare that for the party? Really? Thank you!! You're the best!
+
+All right, then I'll call the guys to confirm the details of the party. I will see you soon! Love you!`,
+    keywords: ["throwing a party","hosting a celebrating party","It will probably last for about","One more thing","homemade mandu","could you prepare that for the party","confirm the details of the party"]
+  },
+  role11: {
+    title: "롤플 11 - 파티 장소 변경 (엄마 아픔)",
+    question: "Family member got sick, can't have party at home. Call friend and explain + give solutions.",
+    script: `Hi Annie! This is Jack. I'm calling to update you on the celebrating party for Mike. You know that I was planning the party at my home. Unfortunately, my mom came down with the flu. I think she really needs her rest, so we'd better hold the party somewhere else.
+
+So here are my suggestions.
+
+First, I'm thinking about reserving a private room at a Chinese restaurant. They have great food and the price is reasonable too. And also Mike can taste a real mandu like my mom's. I think we can have an intimate dinner party there.
+
+Or maybe how about changing the date? If it is postponed to next week, I think we can hold the party at my home as planned.
+
+Think about it and give me a call back. In the meantime, I'll check the restaurant schedule. Talk to you soon!`,
+    keywords: ["update you on","came down with the flu","needs her rest","hold the party somewhere else","reserving a private room","the price is reasonable","intimate dinner party","changing the date","postponed to next week"]
+  },
+  role12: {
+    title: "롤플 12 - 영어 수강 신청 (학원에 전화)",
+    question: "You want to take an English lesson. Call the English school and ask 3-4 questions.",
+    script: `Hello, is this AA academy? My name is Jack and I'd like to ask some questions about the OPIc class before I enroll.
+
+I'm interested in taking the OPIc class, especially the AL class. I really need to get my target score by the end of the next month. Could you recommend the best class for me?
+
+Okay, I would like to get a level test. I'm free all day next Monday. I'll wait for your call at that time. Can I get a timetable for one of the OPIc classes? I would like to check the best time for me in advance.
+
+And then, I'm just wondering how much I'll have to pay each month.
+
+Oh! I almost forgot! Your academy offers discounts to the residents of Dongtan city, right? Do I need to show my ID card to get the discount? Yes, I will make sure to bring it with me when I visit for enrollment.
+
+Thanks for your help. See you then.`,
+    keywords: ["before I enroll","get my target score by the end of the next month","Could you recommend","get a level test","I'm free all day","get a timetable","in advance","I almost forgot","offers discounts to the residents of","bring it with me"]
+  },
+  role13: {
+    title: "롤플 13 - 수강 마감 → 해결책 제시 (선생님께)",
+    question: "The class is already full. Call your instructor, explain why you need this class, give solutions.",
+    script: `Hello Annie, this is Jack. I'm calling to talk to you about a problem. I was planning to take your OPIc class starting from May 1st. Unfortunately, I was just informed that the class is already full. Even though the next opening is in June, I don't think I can wait that long. I really need to get my target score by the end of the next month.
+
+Annie, do you think you could convince the academy to give me an extra seat? I heard from the manager that teachers could accommodate one or two additional students.
+
+Or, I was wondering if you have a plan to open an additional class this month.
+
+Please consider my suggestions and call me back. I'd very much appreciate it if you'd take me in this month. Thank you for your time. Bye!`,
+    keywords: ["the class is already full","I can't wait that long","convince the academy to give me an extra seat","accommodate one or two additional students","open an additional class","Please consider my suggestions","I'd very much appreciate it"]
+  },
+  role14: {
+    title: "롤플 14 - 사고로 수업 결석 (선생님께)",
+    question: "You cannot attend your class tomorrow due to an accident. Call instructor and explain.",
+    script: `Hello Annie, this is Jack. I'm calling to tell you about my accident. Yesterday, I got a fender bender. Oh, no worries… I didn't get hurt a lot. However, my condition is not that good and also I need some time to handle the insurance claim for the accident. So I don't think that I can attend tomorrow's class.
+
+As far as I remember, you are going to cover a very important part next class. I really don't want to miss it, so if you tell me the contents or share the handouts in advance, I will cover them by myself.
+
+Sorry for making an excuse and thank you for taking your time. Have a great day. See you next class. Bye.`,
+    keywords: ["got a fender bender","handle the insurance claim","cover a very important part","I really don't want to miss it","share the handouts in advance","cover them by myself","Sorry for making an excuse"]
+  },
+  weather1: {
+    title: "돌발 날씨 1 - 한국 날씨 소개 (지구온난화)",
+    question: "Tell me about the weather conditions in your country.",
+    script: `In Korea, we get to experience all four distinctive seasons: spring, summer, fall, and winter.
+
+Among the four seasons, I will mainly tell you about summer and winter. And you know that the weather has become so strange lately because of global warming.
+
+Let's begin with summer. Summer in my country is hot and humid, and I seriously feel hotter than before, due to the high humidity. Moreover, it feels like Southeast Asia because of the sudden heavy rain.
+
+Now I'd like to describe what winter is like in Korea. From early December, the temperature usually starts to drop noticeably and it gets freezing cold until March. However, the winter season in Korea is getting shorter every year. In fact, the average temperature has been rising over the years. So it is not easy to find the best time to go skiing these days.
+
+Anyway, Eva, what's the weather like in your country?`,
+    keywords: ["four distinctive seasons","weather has become so strange","global warming","hot and humid","feels like Southeast Asia","sudden heavy rain","temperature starts to drop noticeably","freezing cold","average temperature has been rising","not easy to find the best time to go skiing"]
+  },
+  weather2: {
+    title: "돌발 날씨 2 - 날씨로 인한 예기치 못한 경험 (제주 폭풍)",
+    question: "Have you ever had a memorable unexpected experience because of unusual weather conditions?",
+    script: `All right, I'd like to tell you about my episode which happened about a few years ago.
+
+I went to Jeju Island with my family to spend our summer vacation. It was a five-day trip and the weather while we were there was pretty good.
+
+But, you know what, the problem happened right before boarding the flight. The sky suddenly grew extremely dark with black clouds and there was a lot of rain with bursts of lightning, and the sound of strong winds was very loud. It actually lasted longer than we had expected. As you can guess, we couldn't depart on time and we were stuck at the airport for another 5 hours.
+
+It wasn't easy, especially waiting for the weather conditions to improve at the airport with the kids. Even so, we managed the situation well, and finally we made it home safely in the end.
+
+Eva, have you ever experienced a storm like that before?`,
+    keywords: ["right before boarding the flight","grew extremely dark with black clouds","bursts of lightning","sound of strong winds","lasted longer than we had expected","couldn't depart on time","stuck at the airport for 5 hours","managed the situation well","made it home safely"]
+  },
+  holiday: {
+    title: "돌발 명절 - 추석 전통음식/현대 변화",
+    question: "What traditional foods do people enjoy on holidays? What issues are there regarding holidays?",
+    script: `The biggest holiday in my country is Thanksgiving Day called 'Chuseok' in Korea. Chuseok is on August 15th by the lunar calendar, but we always take the day before and after off.
+
+This holiday gives a chance for the whole family to reunite and spend more time together. Most people living in Seoul leave the city to go to their hometown where their family members still reside.
+
+When the families gather together, they share a lot of traditional foods such as rice cakes called 'Songpyeon', Korean-style ribs, several types of Korean pancakes, and many more.
+
+In the past, I think that most women, including my mom, felt that it's just a working day rather than a holiday. However, almost everyone shares the work whether male or female these days. In my case, the men are responsible for doing the dishes and cleaning, while the women handle the cooking and other small tasks. As a result, Chuseok has become a real holiday that everyone in our family can enjoy together.
+
+Eva, what is your big holiday in your country?`,
+    keywords: ["Chuseok","reunite and spend more time together","go to their hometown","Songpyeon","just a working day rather than a holiday","everyone shares the work","become a real holiday that everyone can enjoy"]
+  },
+  park_issue: {
+    title: "돌발 환경 - 공원 쓰레기/음주 문제",
+    question: "What are the largest challenges faced by public parks these days?",
+    script: `Well this is definitely a tough question for me to answer. Let me think about it for a second.
+
+I am pretty sure that you've seen tons of garbage at parks. Because I think people leave their trash behind after enjoying their time. I went to Han River Park last year to enjoy some festivals with my kids. And the park was covered with trash. It was definitely an eyesore. When I see this, I feel bad. And I think people should be more responsible for cleaning up after themselves, especially in public places.
+
+And also, drinking booze is a big problem, even at the park. A lot of people drink freely in public places. Actually, it's still legal here. Sometimes drunken people fight each other and urinate in the park. It is just so ugly behavior.
+
+I think that the government should impose steep fines to improve our environment in public places.
+
+So, Eva, what do you think of my opinion?`,
+    keywords: ["tons of garbage","leave their trash behind","covered with trash","definitely an eyesore","more responsible for cleaning up","drinking booze is a big problem","drunken people fight each other","urinate in the park","impose steep fines"]
+  },
+  internet1: {
+    title: "인터넷 1 - 보안/교육 이슈",
+    question: "What are some issues people talk about regarding the internet? Security problems?",
+    script: `Wow, these are not easy questions. For issues related to the internet, security and education just popped into my mind first.
+
+The issue of internet security is serious because all of our information exists on the web. After all, our information can be exposed someday. For example, a telecom company had a big problem because its customers' personal information was leaked. So, companies should use stronger security systems to protect personal information.
+
+In education, students often have more difficulty concentrating in online classes than in face-to-face classes. Teachers should include more interactive activities to help students stay focused during online classes.
+
+Anyway, I think the internet is a very useful technology, but we must learn how to use it.`,
+    keywords: ["popped into my mind first","security is serious","all of our information exists on the web","personal information was leaked","stronger security systems","difficulty concentrating in online classes","interactive activities","we must learn how to use it"]
+  },
+  internet2: {
+    title: "인터넷 2 - 세대 간 인터넷 사용 차이",
+    question: "How is internet usage different among generations? Younger vs older people?",
+    script: `Okay. I'm gonna tell you about internet usage. Let me explain it with a few examples.
+
+In my case, I definitely use the internet the most in my daily life. Honestly, my life wouldn't be as convenient without the internet these days. In many ways, my daily routines start with my smartphone as long as I am connected to the internet.
+
+After I get up in the morning, I check the emails that I received overnight. And then I read the headlines on the Google website. I listen to music through YouTube when I'm on the move to my company. Smartphones allow us to send messages and make voice or video calls for free. Because of that, distance is no longer a major problem.
+
+However, you know that my mom usually uses the internet just for reading articles. So, I taught my mom how to subscribe and watch movie clips on YouTube. She was very surprised by the features of YouTube. I'm gonna keep teaching my mom.
+
+Finally, you can see there is a huge difference between older and younger generations as I said previously.
+
+Eva, what is your opinion?`,
+    keywords: ["my life wouldn't be as convenient without","daily routines start with my smartphone","check the emails overnight","on the move to my company","distance is no longer a major problem","my mom usually uses the internet just for reading articles","taught my mom how to","huge difference between older and younger generations"]
+  },
+  workplace1: {
+    title: "직장 1 - 직장 묘사 (삼성, 편의시설)",
+    question: "Tell me about your workplace. What does it look like? What amenities do you have?",
+    script: `I will tell you about my workplace. My company offers modern office spaces and a wide range of amenities for employees.
+
+You know I usually use a computer with many systems. My computer has been changing to an up-to-date model every two years. So I can always work in the best environment. And then, AI technology is applied to all systems. The speed of working has increased.
+
+And then, whenever I feel tired during working, I can take a rest in a comfortable space with a massage chair, snack corner, beverage area and so forth.
+
+As a result, I'm sure that I could achieve the best performance thanks to the active support of my company.
+
+Eva, how about your environment at the workplace?`,
+    keywords: ["modern office spaces","wide range of amenities","up-to-date model every two years","AI technology is applied","massage chair, snack corner, beverage area","achieve the best performance","active support of my company"]
+  },
+  workplace2: {
+    title: "직장 2 - 첫 직장 (삼성전자 2010년~)",
+    question: "Tell me about your first workplace. Why have you stayed? What are the benefits?",
+    script: `I'm gonna tell you about my first workplace. I have been working at Samsung Electronics since 2010. There are many reasons why I've stayed at this company without changing jobs.
+
+Actually, my company has really good benefits.
+
+First of all, I feel that I'm treated very well, and my salary reflects that. I strongly believe that our company will continue to grow steadily in the future. As you know, the future of the semiconductor industry is very promising.
+
+Second, I'm receiving a lot of educational support so that I can grow along with the company. For example, there are various professional training programs and also foreign language courses.
+
+Finally, I can enjoy a premium resort whenever I want with my family.
+
+Eva, I'd like to strongly recommend my company to you.`,
+    keywords: ["been working since 2010","stayed without changing jobs","really good benefits","treated very well","salary reflects that","continue to grow steadily","semiconductor industry is very promising","educational support","premium resort"]
+  },
+};
+
+const CATEGORIES = [
+  { id:"movie", label:"🎬 영화 (7개)", color:"#58a6ff",
+    scripts:["movie1","movie2","movie3","movie4","movie5","movie6","movie7"] },
+  { id:"concert", label:"🎵 공연/음악 (7개)", color:"#3fb950",
+    scripts:["concert1","concert2","music1","music2","music3","music4","music5"] },
+  { id:"travel", label:"✈️ 여행/휴가 (6개)", color:"#f0a500",
+    scripts:["travel1","travel2","vacation1","vacation2","vacation3","vacation4"] },
+  { id:"home", label:"🏠 주거/집안일 (8개)", color:"#f85149",
+    scripts:["housing1","housing2","housing3","housing4","housing5","chores1","chores2","chores3"] },
+  { id:"academy", label:"🏫 영어학원 (2개)", color:"#bc8cff",
+    scripts:["academy1","academy2"] },
+  { id:"tech", label:"💻 기술 (4개)", color:"#ff7b54",
+    scripts:["tech1","tech2","tech3","tech4"] },
+  { id:"hotel_food", label:"🍽️ 호텔/음식 (5개)", color:"#56d364",
+    scripts:["hotel1","hotel2","food1","food2","food3"] },
+  { id:"health", label:"💪 건강 (2개)", color:"#ffa657",
+    scripts:["health1","health2"] },
+  { id:"roleplay", label:"🎭 롤플레이 (14개)", color:"#ff6e96",
+    scripts:["role1","role2","role3","role4","role5","role6","role7","role8","role9","role10","role11","role12","role13","role14"] },
+  { id:"surprise", label:"⚡ 돌발주제 (8개)", color:"#d2a8ff",
+    scripts:["weather1","weather2","holiday","park_issue","internet1","internet2","workplace1","workplace2"] },
+];
+// ── 상태 ──────────────────────────────────────────────
+let state = {
+  tab: 'scripts',
+  cat: 'movie',
+  script: 'movie1',
+  completed: {},
+  practiceMode: false,
+  showFull: false,
+};
+
+// ── 저장/로드 ──────────────────────────────────────────
+function save() {
+  localStorage.setItem('opic_completed', JSON.stringify(state.completed));
+}
+function load() {
+  try {
+    const c = localStorage.getItem('opic_completed');
+    if (c) state.completed = JSON.parse(c);
+  } catch(e) {}
+}
+
+// ── 계산 ──────────────────────────────────────────────
+function totalScripts() { return Object.keys(SCRIPTS).length; }
+function doneCount() { return Object.keys(state.completed).length; }
+function progress() { return Math.round((doneCount() / totalScripts()) * 100); }
+function currentCat() { return CATEGORIES.find(c => c.id === state.cat); }
+function currentScript() { return SCRIPTS[state.script]; }
+function isDone(id) { return !!state.completed[id || state.script]; }
+
+function updateBadges() {
+  document.getElementById('badge-done').textContent = '✅ ' + doneCount() + '개';
+  document.getElementById('badge-pct').textContent = progress() + '%';
+}
+
+// ── 탭 전환 ──────────────────────────────────────────
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('.tab').forEach((el, i) => {
+    el.classList.toggle('active', ['scripts','list','progress'][i] === tab);
+  });
+  render();
+}
+
+// ── 완료 처리 ─────────────────────────────────────────
+function markDone(id) {
+  if (state.completed[id]) return;
+  state.completed[id] = true;
+  save();
+  updateBadges();
+  render();
+}
+
+// ── 렌더링 ──────────────────────────────────────────────
+function render() {
+  const el = document.getElementById('main-content');
+  if (state.tab === 'scripts') el.innerHTML = renderScripts();
+  else if (state.tab === 'list') el.innerHTML = renderList();
+  else el.innerHTML = renderProgress();
+  el.scrollTop = 0;
+}
+
+// ── 스크립트 탭 ──────────────────────────────────────────
+function renderScripts() {
+  const cat = currentCat();
+  const s = currentScript();
+  const catColor = cat ? cat.color : '#f0a500';
+  const done = isDone();
+
+  // 카테고리 버튼
+  const catBtns = CATEGORIES.map(c => `
+    <button class="btn" onclick="selCat('${c.id}')" style="flex:0 0 auto;padding:5px 10px;font-size:11px;
+      border:1px solid ${state.cat===c.id?c.color:'#21262d'};
+      background:${state.cat===c.id?c.color+'22':'#161b22'};
+      color:${state.cat===c.id?c.color:'#8b949e'}">${c.label}</button>
+  `).join('');
+
+  // 스크립트 버튼
+  const scriptBtns = cat ? cat.scripts.map(sid => {
+    const sc = SCRIPTS[sid]; if (!sc) return '';
+    const d = isDone(sid);
+    return `<button class="btn" onclick="selScript('${sid}')" style="flex:0 0 auto;padding:4px 9px;font-size:10px;
+      max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+      border:1px solid ${state.script===sid?catColor:d?catColor+'66':'#21262d'};
+      background:${state.script===sid?catColor+'22':d?catColor+'22':'#161b22'};
+      color:${state.script===sid?catColor:d?catColor:'#8b949e'}"
+    >${d?'✓ ':''}${sc.title.split(' - ')[0]}</button>`;
+  }).join('') : '';
+
+  if (!s) return '<p style="color:#8b949e;padding:20px">스크립트를 선택하세요</p>';
+
+  const scriptHtml = (state.practiceMode && !state.showFull)
+    ? `<div class="script-body blurred" onclick="showScript()">${esc(s.script)}</div>
+       <div style="text-align:center;margin-top:10px;font-size:12px;color:#8b949e">👆 탭하면 스크립트가 보입니다</div>`
+    : `<div class="script-body">${esc(s.script)}</div>
+       ${state.practiceMode ? `<button class="btn" onclick="hideScript()" style="margin-top:10px;width:100%;padding:6px;border:1px solid #21262d;background:#0d1117;color:#8b949e;font-size:12px">다시 가리기</button>` : ''}`;
+
+  const keywords = s.keywords.map(k => `<span class="chip">"${esc(k)}"</span>`).join('');
+
+  return `<div class="fade">
+    <div class="cat-scroll">${catBtns}</div>
+    <div class="cat-scroll">${scriptBtns}</div>
+
+    <div style="background:${catColor}18;border:1px solid ${catColor}44;border-radius:10px;padding:14px;margin-bottom:10px">
+      <div style="font-size:13px;font-weight:800;color:${catColor};margin-bottom:5px">${esc(s.title)}</div>
+      <div style="font-size:11px;color:#8b949e;font-style:italic;line-height:1.5">📌 ${esc(s.question)}</div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button class="btn" onclick="setPractice(false)" style="flex:1;padding:8px;font-size:12px;
+        border:1px solid ${!state.practiceMode?catColor:'#21262d'};
+        background:${!state.practiceMode?catColor+'22':'#161b22'};
+        color:${!state.practiceMode?catColor:'#8b949e'}">📖 읽기 모드</button>
+      <button class="btn" onclick="setPractice(true)" style="flex:1;padding:8px;font-size:12px;
+        border:1px solid ${state.practiceMode?'#f85149':'#21262d'};
+        background:${state.practiceMode?'#f8514922':'#161b22'};
+        color:${state.practiceMode?'#f85149':'#8b949e'}">🎤 가리고 말하기</button>
+    </div>
+
+    <div class="card" style="margin-bottom:10px">${scriptHtml}</div>
+
+    <div class="card" style="margin-bottom:10px">
+      <div style="font-size:12px;font-weight:700;color:#f0a500;margin-bottom:8px">🔑 핵심 표현 &amp; 키워드</div>
+      <div>${keywords}</div>
+    </div>
+
+    <div style="background:#58a6ff15;border:1px solid #58a6ff33;border-radius:10px;padding:14px;margin-bottom:10px">
+      <div style="font-size:12px;font-weight:700;color:#58a6ff;margin-bottom:8px">✍️ 20분 학습법</div>
+      <div style="font-size:12px;color:#e6edf3;line-height:1.9">
+        <b style="color:#58a6ff">1단계 (5분)</b> — 소리내어 3회 읽기, 억양·속도 살리기<br>
+        <b style="color:#58a6ff">2단계 (5분)</b> — 키워드만 보고 스크립트 재현하기<br>
+        <b style="color:#58a6ff">3단계 (5분)</b> — '가리고 말하기' 완전 스피치 연습<br>
+        <b style="color:#58a6ff">4단계 (5분)</b> — 녹음 후 원본과 비교, 개선점 체크
+      </div>
+    </div>
+
+    <button class="btn" onclick="markDone('${state.script}')" style="width:100%;padding:13px;font-size:14px;font-weight:700;
+      background:${done?'#21262d':'#3fb950'};color:${done?'#8b949e':'#000'};
+      cursor:${done?'not-allowed':'pointer'}">
+      ${done?'✓ 학습 완료됨':'✅ 오늘 이 스크립트 학습 완료!'}
+    </button>
+  </div>`;
+}
+
+// ── 전체 목록 탭 ───────────────────────────────────────
+function renderList() {
+  const cats = CATEGORIES.map(cat => {
+    const catDone = cat.scripts.filter(sid => isDone(sid)).length;
+    const pct = Math.round((catDone / cat.scripts.length) * 100);
+    const btns = cat.scripts.map(sid => {
+      const s = SCRIPTS[sid]; if (!s) return '';
+      const d = isDone(sid);
+      return `<button class="btn" onclick="goScript('${cat.id}','${sid}')" style="padding:4px 8px;font-size:10px;
+        border:1px solid ${d?cat.color+'66':'#21262d'};
+        background:${d?cat.color+'22':'#0d1117'};
+        color:${d?cat.color:'#8b949e'}">${d?'✓ ':''}${s.title.replace(/ -.+/,'')}</button>`;
+    }).join('');
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <span style="font-weight:700;font-size:13px;color:${cat.color}">${cat.label}</span>
+        <span style="font-size:11px;color:#8b949e">${catDone}/${cat.scripts.length} · ${pct}%</span>
+      </div>
+      <div class="progress-bar" style="margin-bottom:10px">
+        <div class="progress-fill" style="width:${pct}%;background:${cat.color}"></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px">${btns}</div>
+    </div>`;
+  }).join('');
+  return `<div class="fade">
+    <div style="font-size:13px;font-weight:700;margin-bottom:12px">📂 전체 스크립트 목록 (${totalScripts()}개)</div>
+    ${cats}
+  </div>`;
+}
+
+// ── 진도 탭 ────────────────────────────────────────────
+function renderProgress() {
+  const p = progress();
+  const emoji = p===0?'🌱':p<25?'🚀':p<50?'💪':p<75?'🔥':p<100?'⭐':'🏆';
+  const msg = p===0?'지금 시작하세요! 첫 스크립트를 열어보세요':
+              p<25?'훌륭한 시작! 계속 달려가세요':
+              p<50?'절반 이상! AL이 보입니다':
+              p<75?'대단합니다! 거의 다 왔어요':
+              p<100?'마지막 스퍼트! AL 합격이 눈앞에!':'🎊 전체 완주! OPIc AL 합격 축하합니다!';
+
+  const catRows = CATEGORIES.map(cat => {
+    const catDone = cat.scripts.filter(sid => isDone(sid)).length;
+    const pct = Math.round((catDone / cat.scripts.length) * 100);
+    const dots = cat.scripts.map(sid =>
+      `<div style="width:11px;height:11px;border-radius:2px;background:${isDone(sid)?cat.color:'#21262d'}"></div>`
+    ).join('');
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="font-size:12px;font-weight:700;color:${cat.color}">${cat.label}</span>
+        <span style="font-size:15px;font-weight:900;color:${pct>0?cat.color:'#8b949e'}">${pct}%</span>
+      </div>
+      <div class="progress-bar" style="margin-bottom:8px">
+        <div class="progress-fill" style="width:${pct}%;background:${cat.color}"></div>
+      </div>
+      <div style="display:flex;gap:3px;flex-wrap:wrap">${dots}</div>
+    </div>`;
+  }).join('');
+
+  return `<div class="fade">
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+        <span style="font-size:14px;font-weight:700">전체 완료율</span>
+        <span style="font-size:22px;font-weight:900;color:#f0a500">${p}%</span>
+      </div>
+      <div class="progress-bar" style="height:10px;margin-bottom:8px">
+        <div class="progress-fill" style="width:${p}%;background:linear-gradient(90deg,#3fb950,#f0a500)"></div>
+      </div>
+      <div style="font-size:12px;color:#8b949e;text-align:right">${doneCount()} / ${totalScripts()} 스크립트</div>
+    </div>
+    ${catRows}
+    <div style="background:#f0a50018;border:1px solid #f0a50033;border-radius:12px;padding:20px;margin-top:4px;text-align:center">
+      <div style="font-size:36px;margin-bottom:8px">${emoji}</div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:4px">${msg}</div>
+      <div style="font-size:12px;color:#8b949e">원본 스크립트 ${totalScripts()}개 · 매일 2-3개씩 꾸준히!</div>
+    </div>
+  </div>`;
+}
+
+// ── 이벤트 핸들러 ──────────────────────────────────────
+function selCat(id) {
+  state.cat = id;
+  const cat = CATEGORIES.find(c => c.id === id);
+  if (cat) state.script = cat.scripts[0];
+  state.practiceMode = false;
+  state.showFull = false;
+  render();
+}
+function selScript(id) {
+  state.script = id;
+  state.practiceMode = false;
+  state.showFull = false;
+  render();
+}
+function goScript(catId, scriptId) {
+  state.cat = catId;
+  state.script = scriptId;
+  state.practiceMode = false;
+  state.showFull = false;
+  switchTab('scripts');
+}
+function setPractice(mode) {
+  state.practiceMode = mode;
+  state.showFull = false;
+  render();
+}
+function showScript() { state.showFull = true; render(); }
+function hideScript() { state.showFull = false; render(); }
+
+function esc(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// ── 초기화 ────────────────────────────────────────────
+load();
+updateBadges();
+render();
+
+// ── Service Worker 등록 ──────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
